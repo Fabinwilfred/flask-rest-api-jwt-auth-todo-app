@@ -1,11 +1,16 @@
-FROM python:3.11
+FROM python:3.11-slim
 
-WORKDIR /code
+WORKDIR /app
 
-COPY . /code
+COPY requirements.txt .
 
-RUN pip install --no-cache-dir --upgrade -r /code/requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt
 
-RUN chmod 755 /code/start.sh
+COPY . .
 
-CMD ["sh", "start.sh"]
+RUN chmod u+x start.sh
+
+EXPOSE 80
+
+CMD ["./start.sh"]
+

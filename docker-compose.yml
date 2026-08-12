@@ -1,39 +1,40 @@
-version: '3'
 services:
-  postgres:
-    container_name: postgres
-    image: 'postgres:15'
-    restart: always
-    ports:
-      - '5432:5432'
-    env_file:
-      - ./.env
-    volumes:
-      - './pgsql:/var/lib/postgresql/data'
-    networks:
-      - todo
-  
-  backend:
-    container_name: backend
+
+  flask_app:
     build:
       context: .
-      dockerfile: ./Dockerfile
-    restart: always
+    container_name: flask_app1
+    image: flask_rest_api:v1
     env_file:
       - .env
     ports:
-      - "8080:80"
-    links:
-      - postgres
+      - "80:80"
+    networks:
+      - test
     depends_on:
       - postgres
+
+
+  postgres:
+    image: postgres:18.4
+    container_name: postgress_db
+    restart: always
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_DB: ${POSTGRES_DB}
+       
+    volumes:
+      - my-postgres-data:/var/lib/postgresql
+
     networks:
-      - todo
+      - test
+
+
 
 networks:
-  todo:
-    driver: bridge
-
+  test:
 volumes:
-  pgsql:
-    driver: local
+  my-postgres-data:
